@@ -1,64 +1,33 @@
 # Robustness of Sarcasm Detection in Hinglish
 
-An empirical study of how spelling variation and code-mixing affect sarcasm detection in Hinglish. The project compares multilingual and language-specific transformer models, tests controlled text perturbations and normalization, examines language-switching patterns, and evaluates cross-lingual transfer between English and Hinglish.
+An empirical study of how spelling variation and code-mixing affect sarcasm detection in Hinglish. The project compares multilingual and language-specific transformer models across spelling perturbation, normalization, language-switching, and cross-lingual transfer experiments.
 
-## Research questions
+## Research Questions
 
-The experiments are organized around four questions:
+1. **Spelling robustness:** How does Romanized spelling variation affect sarcasm detection?
+2. **Normalization:** Can text normalization reduce the impact of spelling variation?
+3. **Code-mixing:** How are language-switching patterns associated with classification errors?
+4. **Cross-lingual transfer:** How well do models trained on English or Hinglish generalize to the other language?
 
-1. **Spelling robustness:** How much does controlled Romanized spelling variation affect sarcasm detection?
-2. **Normalization:** Can character-elongation collapse and phonetic canonicalization reduce the effect of spelling variation, and what information might they remove?
-3. **Code-mixing:** How are language-switching patterns associated with model classification errors?
-4. **Cross-lingual transfer:** How well do models trained on English or Hinglish generalize to the other language setting?
+## Methodology
 
-## Experimental overview
+The experiments use the SWAMI Hinglish sarcasm dataset and SemEval-2018 Task 3 English sarcasm data.
 
-The research pipeline uses the SWAMI Hinglish sarcasm dataset and SemEval-2018 Task 3 English sarcasm data. It includes raw-data parsing and auditing, text cleaning, leakage checks, group-aware splitting, TF-IDF baselines, transformer fine-tuning, controlled perturbation, normalization experiments, regression analysis, cross-lingual evaluation, and statistical testing.
+The pipeline includes dataset auditing, leakage checks, group-aware splitting, TF-IDF baselines, transformer fine-tuning, controlled spelling perturbations, normalization, error analysis, cross-lingual evaluation, and statistical testing.
 
-The notebook currently contains the full end-to-end experimental workflow:
+Models evaluated include HingBERT, MuRIL, IndicBERT-v2, mBERT, XLM-R, and English RoBERTa.
 
-- Dataset parsing and consistency checks
-- Manual language-tag quality audits and exploratory analysis
-- Removal of label-bearing hashtags and other leakage checks
-- Duplicate-aware, stratified data splitting
-- TF-IDF + Logistic Regression and Linear SVM baselines
-- Transformer comparison: HingBERT, MuRIL, IndicBERT-v2, mBERT, XLM-R, and English RoBERTa
-- Controlled spelling perturbations and normalization conditions
-- Error analysis using language-switch statistics and logistic regression
-- English-to-Hinglish and Hinglish-to-English transfer experiments
-- Bootstrap confidence intervals, paired McNemar tests, and Holm-Bonferroni correction
-- Figure and LaTeX-table generation
+## Key Findings
 
-## Selected findings
+- **Spelling variation:** Controlled spelling perturbations reduced F1 across the five models with usable saved results.
+- **Normalization:** Neither character-elongation collapse nor phonetic normalization fully recovered the clean baseline performance.
+- **Code-mixing:** Language-switching patterns showed a statistically significant association with classification outcomes.
+- **Cross-lingual transfer:** Transfer performance was asymmetric, with Hinglish-to-English transfer outperforming English-to-Hinglish transfer in the reported experiments.
 
-The values below are taken from the saved notebook outputs. They describe the experiments as recorded; they should not be read as universal model performance claims.
+Detailed metrics, statistical results, and interpretations are available in [`results/results.md`](results/results.md).
 
-### Spelling perturbation on SWAMI
+## Reproducibility
 
-| Model | Clean F1 | Perturbed F1 | F1 drop |
-|---|---:|---:|---:|
-| HingBERT | 0.8179 | 0.6828 | 0.1352 |
-| mBERT | 0.7875 | 0.6604 | 0.1271 |
-| IndicBERT-v2 | 0.7581 | 0.6582 | 0.0999 |
-| XLM-R | 0.7114 | 0.6139 | 0.0975 |
-| RoBERTa-EN | 0.7754 | 0.6243 | 0.1512 |
+The notebook contains the experimental workflow. The datasets are not included in this repository and must be obtained separately from their respective sources. See [`docs/data_and_reproduction.md`](docs/data_and_reproduction.md) for setup and reproduction details.
 
-The notebook's paired tests report statistically significant clean-versus-perturbed differences for these five models after Holm-Bonferroni correction. The full confidence intervals and test statistics are generated by the notebook.
-
-### Normalization
-
-On the saved HingBERT evaluation, the clean baseline F1 is 0.8179. Character-elongation collapse gives 0.8103, while phonetic canonical normalization gives 0.8140. The saved flip analysis reports 14 sarcastic examples that changed from correct to incorrect after phonetic normalization, compared with 4 that changed from incorrect to correct.
-
-### Code-mixing analysis
-
-The notebook's regression analysis reports an odds ratio of 0.7719 for the `sw_skip` language-switch variable (95% CI: 0.6873–0.8669; p < 0.001), controlling for token count, code-mixing index, and label. This is an association in the analyzed dataset, not evidence that language switching itself causes lower error.
-
-### Cross-lingual transfer
-
-The saved results show asymmetric transfer. For HingBERT, English-to-Hinglish zero-shot F1 is 0.1681, while Hinglish-to-English zero-shot F1 is 0.5402. For mBERT, the corresponding values are 0.1900 and 0.6002. Transfer ratios are calculated relative to the notebook's in-domain reference scores.
-
-See [experiment protocol](docs/experiment_protocol.md) and [results notes](docs/results.md) for interpretation and caveats.
-
-## Environment
-
-The saved notebook output records Python 3.13.16, PyTorch 2.11.0+cu130, scikit-learn 1.6.1, and Transformers 5.20.2. The package list in `requirements.txt` is a starting point, not a guarantee that every version combination will work on every machine. GPU training is recommended for the transformer experiments.
+GPU acceleration is recommended for transformer experiments.
